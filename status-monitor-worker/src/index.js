@@ -6,15 +6,9 @@ const SAMPLE_INTERVAL_MS = 5 * 60 * 1000;
 const MINECRAFT_HOST = 'play.astralyxpvp.org';
 
 async function fetchJson(url, label) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
-  try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}`);
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
+  if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}`);
+  return await response.json();
 }
 
 async function getMinecraftStatus() {

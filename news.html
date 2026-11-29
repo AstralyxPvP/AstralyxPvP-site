@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>News Portal — AstralyxPvP</title>
 <link rel="stylesheet" href="Style/style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js" integrity="sha384-odPBjvtXVM/5hOYIr3A1dB+flh0c3wAT3bSesIOqEGmyUA4JoKf/YTWy0XKOYAY7" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js" integrity="sha384-cwS6YdhLI7XS60eoDiC+egV0qHp8zI+Cms46R0nbn8JrmoAzV9uFL60etMZhAnSu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
   async function loadHead() {
     try {
@@ -722,7 +723,7 @@ function renderGrid() {
   const g = document.getElementById('npGrid');
   const list = activeTag ? posts.filter(p=>(p.tags||[]).includes(activeTag)) : posts;
   if (!list.length) { g.innerHTML = `<div class="np-state"><div class="np-state-icon">📭</div><p>No posts yet.</p></div>`; return; }
-  g.innerHTML = '';
+  g.replaceChildren();
   list.forEach(p => {
     const card = document.createElement('div');
     card.className = 'np-card' + (p.pinned?' pinned':'');
@@ -829,9 +830,30 @@ function edTab(tab, btn) {
   if (tab==='preview') { ta.style.display='none'; pv.style.display='block'; livePreview(); }
   else { ta.style.display=''; pv.style.display='none'; }
 }
+const PREVIEW_SANITIZER_CONFIG = {
+  elements: ['p','br','hr','h1','h2','h3','h4','h5','h6','strong','em','del','s','ul','ol','li','blockquote','pre','code','a','img','table','thead','tbody','tfoot','tr','th','td','span','div'],
+  attributes: ['href','title','alt','src','colspan','rowspan']
+};
+function setSanitizedHTML(el, html) {
+  if ('setHTML' in Element.prototype) {
+    try {
+      el.setHTML(html, { sanitizer: PREVIEW_SANITIZER_CONFIG });
+      return;
+    } catch (err) {
+      // Fall through to DOMPurify when the native sanitizer config is unsupported.
+    }
+  }
+  el.innerHTML = DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: [...PREVIEW_SANITIZER_CONFIG.elements, '#text'],
+    ALLOWED_ATTR: PREVIEW_SANITIZER_CONFIG.attributes,
+    ALLOW_ARIA_ATTR: false,
+    ALLOW_DATA_ATTR: false,
+    KEEP_CONTENT: false
+  });
+}
 function livePreview() {
   marked.setOptions({breaks:true,gfm:true});
-  document.getElementById('npEdPrev').innerHTML = DOMPurify.sanitize(marked.parse(document.getElementById('npEContent').value));
+  setSanitizedHTML(document.getElementById('npEdPrev'), marked.parse(document.getElementById('npEContent').value));
 }
 function addImg(url='') {
   const row = document.createElement('div'); row.className = 'np-imgrow';
@@ -852,7 +874,7 @@ function renderChips() {
 function resetEd() {
   document.getElementById('npEdId').value=''; document.getElementById('npETitle').value='';
   document.getElementById('npEContent').value=''; document.getElementById('npEPinned').checked=false;
-  document.getElementById('npImgList').innerHTML=''; document.getElementById('npEdPrev').innerHTML='';
+  document.getElementById('npImgList').replaceChildren(); document.getElementById('npEdPrev').replaceChildren();
   edTags=[]; renderChips();
   document.getElementById('npEdTitle').textContent='New Post';
   document.getElementById('npESubmit').innerHTML='<i class="fa-solid fa-paper-plane"></i> Publish Post';

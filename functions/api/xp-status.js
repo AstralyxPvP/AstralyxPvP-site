@@ -26,10 +26,8 @@ export async function onRequestGet({ request, env }) {
   }
 
   let online = null;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
   try {
-    const response = await fetch(XP_STATUS_URL, { signal: controller.signal });
+    const response = await fetch(XP_STATUS_URL, { signal: AbortSignal.timeout(7000) });
     if (!response.ok) throw new Error(`AstralyxXP API returned HTTP ${response.status}`);
     const payload = await response.json();
     if (!Array.isArray(payload.leaderboard)) {
@@ -38,8 +36,6 @@ export async function onRequestGet({ request, env }) {
     online = true;
   } catch (error) {
     console.warn('AstralyxXP status is unavailable; recording an unknown check.', error);
-  } finally {
-    clearTimeout(timeout);
   }
 
   const checkedAt = new Date().toISOString();

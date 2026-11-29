@@ -38,20 +38,30 @@
     </script>
 
     <style>
-        /* Custom UI Enhancements */
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
+        /* Custom UI Enhancements — standard scrollbars, WebKit kept only as a fallback */
+        :root {
+            --scrollbar-thumb: #6b7280;
+            --scrollbar-thumb-hover: #55f3ec;
+            --scrollbar-track: #05060a;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+            scrollbar-width: thin;
         }
-        ::-webkit-scrollbar-track {
-            background: #05060a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f2937;
-            border-radius: 99px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #55f3ec;
+        @supports not (scrollbar-color: auto) {
+            :root { scrollbar-width: auto; }
+            ::-webkit-scrollbar {
+                width: 4px;
+                height: 4px;
+            }
+            ::-webkit-scrollbar-track {
+                background: var(--scrollbar-track);
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--scrollbar-thumb);
+                border-radius: 99px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--scrollbar-thumb-hover);
+            }
         }
 
         .neon-border:hover {
@@ -691,7 +701,7 @@
             if (dialogueIdx > susChatLogs.length) dialogueIdx = susChatLogs.length;
 
             const viewport = document.getElementById('sus-chat-viewport');
-            viewport.innerHTML = '';
+            viewport.replaceChildren();
 
             for (let i = 0; i < dialogueIdx; i++) {
                 const item = susChatLogs[i];
@@ -988,7 +998,7 @@
         // REGISTRY SEARCH & RENDERING LOGIC
         function renderRegistry(list) {
             const container = document.getElementById('commits-viewport-list');
-            container.innerHTML = '';
+            container.replaceChildren();
 
             if (list.length === 0) {
                 container.innerHTML = `<p class="text-gray-500 font-mono text-center py-8 border border-dashed border-gray-850 rounded-xl">No logs match search pattern.</p>`;

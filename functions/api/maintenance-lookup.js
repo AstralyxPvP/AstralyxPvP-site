@@ -14,19 +14,13 @@ function jsonResponse(body, status = 200) {
 }
 
 async function fetchJson(url, label, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    const response = await fetch(url, {
-      ...options,
-      signal: controller.signal,
-      headers: { Accept: 'application/json', ...options.headers }
-    });
-    if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}`);
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    headers: { Accept: 'application/json', ...options.headers }
+  });
+  if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}`);
+  return await response.json();
 }
 
 function safeId(value) {

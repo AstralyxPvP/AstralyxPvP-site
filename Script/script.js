@@ -624,7 +624,7 @@
 
         const activeModes = Array.isArray(gms) ? gms.filter(Boolean) : [];
 
-        container.innerHTML = '';
+        container.replaceChildren();
         const xpButton = document.createElement('button');
         xpButton.type = 'button';
         xpButton.className = 'gm-btn';
@@ -834,7 +834,7 @@
             }
 
             // Ensure ladder is sorted highest to lowest ELO
-            players = players.slice().sort((a, b) => (Number(b.elo) || 0) - (Number(a.elo) || 0));
+            players = players.toSorted((a, b) => (Number(b.elo) || 0) - (Number(a.elo) || 0));
 
             const rankClass = (i) => {
                 if (i === 0) return 'rank gold';
@@ -982,10 +982,37 @@ document.addEventListener('click', async event => {
     }
 });
 
-document.addEventListener('click', event => {
-    const dialog = document.getElementById('joinServerDialog');
-    if (dialog && event.target === dialog) dialog.close();
-});
+// Native `closedby="any"` handles light dismiss where supported. The fallback
+// below is progressive enhancement: press and release must both be outside the dialog.
+if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+    let activeDialog = null;
+    let pressStartedOutside = false;
+
+    const isOutside = (event, dialog) => {
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
+        return event.clientX < left || event.clientX > right ||
+               event.clientY < top || event.clientY > bottom;
+    };
+    const reset = () => {
+        activeDialog = null;
+        pressStartedOutside = false;
+    };
+
+    // Delegated listeners work even when the dialog is added after this script runs.
+    document.addEventListener('pointerdown', event => {
+        const dialog = event.target.closest?.('dialog[closedby="any"]');
+        if (!dialog || !dialog.open) return;
+        activeDialog = dialog;
+        pressStartedOutside = isOutside(event, dialog);
+    });
+    document.addEventListener('pointerup', event => {
+        if (activeDialog && pressStartedOutside && isOutside(event, activeDialog)) {
+            activeDialog.close();
+        }
+        reset();
+    });
+    document.addEventListener('pointercancel', reset);
+}
 
 // Per-person mail popup
 const PERSON_MAIL = {
@@ -1082,11 +1109,6 @@ document.addEventListener('click', async event => {
         console.error('Failed to copy email:', error);
         if (status) status.textContent = 'Copy failed. Select the address and copy it manually.';
     }
-});
-
-document.addEventListener('click', event => {
-    const dialog = document.getElementById('personMailDialog');
-    if (dialog && event.target === dialog) dialog.close();
 });
 
 document.addEventListener('click', e => {

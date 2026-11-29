@@ -1338,10 +1338,15 @@ a.hero-pill.discord-pill:hover {
               inset 0 1px 0 rgba(255,215,0,0.1);
 }
 
-.feature-card:nth-child(1) { animation-delay: 0.2s; }
-.feature-card:nth-child(2) { animation-delay: 0.35s; }
-.feature-card:nth-child(3) { animation-delay: 0.5s; }
-.feature-card:nth-child(4) { animation-delay: 0.65s; }
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .feature-card { --stagger-time: 0.15s; animation-delay: calc(sibling-index() * var(--stagger-time)); }
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .feature-card:nth-child(1) { animation-delay: 0.2s; }
+  .feature-card:nth-child(2) { animation-delay: 0.35s; }
+  .feature-card:nth-child(3) { animation-delay: 0.5s; }
+  .feature-card:nth-child(4) { animation-delay: 0.65s; }
+}
 
 /* Icon box */
 .icon-box {
@@ -2262,10 +2267,15 @@ tbody tr:hover .elo-pill {
 
 .doc-embed { width: 100%; height: 70vh; border: none; display: block; }
 
-.doc-container:nth-child(1) { animation-delay: 0.2s; }
-.doc-container:nth-child(2) { animation-delay: 0.35s; }
-.doc-container:nth-child(3) { animation-delay: 0.5s; }
-.doc-container:nth-child(4) { animation-delay: 0.65s; }
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .doc-container { --stagger-time: 0.15s; animation-delay: calc(sibling-index() * var(--stagger-time)); }
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .doc-container:nth-child(1) { animation-delay: 0.2s; }
+  .doc-container:nth-child(2) { animation-delay: 0.35s; }
+  .doc-container:nth-child(3) { animation-delay: 0.5s; }
+  .doc-container:nth-child(4) { animation-delay: 0.65s; }
+}
 
 /* ============================================================
    VOTE
@@ -2363,12 +2373,17 @@ tbody tr:hover .elo-pill {
   box-shadow: 0 10px 30px rgba(255,60,0,0.2);
 }
 
-.credit-card:nth-child(1) { animation-delay: 0.1s; }
-.credit-card:nth-child(2) { animation-delay: 0.2s; }
-.credit-card:nth-child(3) { animation-delay: 0.3s; }
-.credit-card:nth-child(4) { animation-delay: 0.4s; }
-.credit-card:nth-child(5) { animation-delay: 0.5s; }
-.credit-card:nth-child(6) { animation-delay: 0.6s; }
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .credit-card { --stagger-time: 0.1s; animation-delay: calc(sibling-index() * var(--stagger-time)); }
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .credit-card:nth-child(1) { animation-delay: 0.1s; }
+  .credit-card:nth-child(2) { animation-delay: 0.2s; }
+  .credit-card:nth-child(3) { animation-delay: 0.3s; }
+  .credit-card:nth-child(4) { animation-delay: 0.4s; }
+  .credit-card:nth-child(5) { animation-delay: 0.5s; }
+  .credit-card:nth-child(6) { animation-delay: 0.6s; }
+}
 
 .credit-icon { font-size: 2.5rem; margin-bottom: 15px; color: var(--red); }
 
@@ -2391,11 +2406,11 @@ tbody tr:hover .elo-pill {
 .credit-item strong { color: var(--gold); font-weight: 700; }
 
 /* ============================================================
-   FOOTER — split layout (style-new.css version)
+   FOOTER — copyright bar with both brand marks
    ============================================================ */
 footer {
   background: #000;
-  padding: 28px 9% 24px;
+  padding: 30px 9% 26px;
   border-top: 1px solid rgba(200,16,46,0.2);
   margin-top: auto;
   position: relative;
@@ -2413,77 +2428,89 @@ footer::before {
   opacity: 0.55;
 }
 
-.footer-inner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  max-width: 1200px;
-  margin-inline: auto;
-  gap: 56px;
-}
-
-.footer-left {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.footer-brand {
+.footer-bottom {
   display: flex;
   align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-  text-decoration: none;
-  padding-top: 4px;
+  justify-content: space-between;
+  gap: 25px;
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
-.footer-brand img {
-  height: 56px; width: 56px;
-  border-radius: 10px;
-  opacity: 0.85;
+.footer-copyright {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.footer-logos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.copyright-logo {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  object-fit: contain;
+  display: block;
+  filter: grayscale(100%);
+  opacity: 0.35;
   transition: opacity var(--t-fast) ease, transform var(--t-fast) ease;
 }
 
-.footer-brand:hover img { opacity: 1; transform: scale(1.05); }
-
-.footer-brand-name {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+.nebulagames-logo {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
 }
 
-.footer-brand-name span { color: var(--red); }
+.footer-copyright:hover .copyright-logo { opacity: 0.7; }
+.copyright-logo:hover { transform: scale(1.05); }
 
-.footer-brand-copy { color: #777; font-size: 0.72rem; margin-top: 2px; }
-.footer-founded { color: var(--muted); font-size: 0.68rem; }
-
-.footer-right {
+.copyright-text {
   display: flex;
-  flex: 0 1 800px;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
-  text-align: right;
+  gap: 3px;
+  min-width: 0;
 }
 
-.footer-description {
-  max-width: 68ch;
-  color: var(--text-muted);
-  font-size: 0.82rem;
+.copyright-text strong {
+  color: #aab6c7;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.copyright-text span {
+  color: #777783;
+  font-size: 0.68rem;
   line-height: 1.6;
 }
 
-.footer-links { display: flex; justify-content: flex-end; gap: 18px 24px; flex-wrap: wrap; }
+.footer-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.footer-tagline {
+  color: #777783;
+  font-size: 0.68rem;
+  text-align: right;
+}
+
+.footer-links { display: flex; justify-content: flex-end; gap: 24px; flex-wrap: wrap; }
 
 .footer-links a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   transition: color var(--t-fast) ease, transform var(--t-fast) ease;
   position: relative;
 }
@@ -2500,7 +2527,7 @@ footer::before {
 .footer-links a:hover { color: var(--gold); transform: translateY(-2px); }
 .footer-links a:hover::after { width: 100%; }
 
-.footer-socials { display: flex; justify-content: flex-start; gap: 9px; margin: 0; padding: 0; }
+.footer-socials { display: flex; justify-content: flex-end; gap: 9px; margin: 0; padding: 0; }
 .footer-socials a {
   display: inline-flex;
   width: 36px;
@@ -2522,8 +2549,6 @@ footer::before {
   background: rgba(255, 215, 0, 0.1);
   color: var(--gold);
 }
-.footer-meta { display: flex; flex-direction: column; gap: 3px; }
-.footer-meta p { color: #666; font-size: 0.65rem; }
 .footer-updated { margin-top: 2px; }
 .footer-commit-link {
   color: #666;
@@ -2826,6 +2851,7 @@ footer::before {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -3102,15 +3128,13 @@ footer::before {
   .gm-btn { flex: 1 1 100%; min-width: 0; padding: 10px 16px; font-size: 0.8rem; }
 
   /* Footer */
-  footer { padding: 20px 5% 16px !important; }
-  .footer-inner { flex-direction: column; align-items: center; gap: 20px; text-align: center; }
-  .footer-left { align-items: center; }
-  .footer-brand { justify-content: center; text-align: left; }
-  .footer-right { align-items: center; text-align: center; }
-  .footer-description { max-width: 60ch; }
+  footer { padding: 24px 5% 20px !important; }
+  .footer-bottom { flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+  .footer-copyright { flex-direction: column; align-items: center; text-align: center; }
+  .footer-side { align-items: center; }
   .footer-links { gap: 14px; justify-content: center; }
   .footer-socials { justify-content: center; }
-  .footer-meta { align-items: center; }
+  .footer-tagline { text-align: center; }
   .footer-links a { font-size: 0.75rem; }
 
   /* Vote */

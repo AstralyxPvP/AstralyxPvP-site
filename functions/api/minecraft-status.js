@@ -12,31 +12,25 @@ function jsonResponse(body, status = 200) {
 }
 
 async function fetchStatus(statusMonitor) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10_000);
-  try {
-    const response = await statusMonitor.fetch('https://status-monitor/api/minecraft-status', {
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error(`Direct Minecraft status ping returned HTTP ${response.status}`);
-    const payload = await response.json();
-    if (typeof payload.online !== 'boolean') {
-      throw new Error('Direct Minecraft status ping returned an invalid status');
-    }
-
-    return {
-      source: 'java-server-ping',
-      payload,
-      online: payload.online,
-      playersOnline: Number.isFinite(payload.players?.online) ? payload.players.online : null,
-      playersMax: Number.isFinite(payload.players?.max) ? payload.players.max : null,
-      version: typeof payload.version === 'string' ? payload.version : null,
-      motd: typeof payload.motd === 'string' ? payload.motd : '',
-      error: typeof payload.error === 'string' ? payload.error : null
-    };
-  } finally {
-    clearTimeout(timeout);
+  const response = await statusMonitor.fetch('https://status-monitor/api/minecraft-status', {
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) throw new Error(`Direct Minecraft status ping returned HTTP ${response.status}`);
+  const payload = await response.json();
+  if (typeof payload.online !== 'boolean') {
+    throw new Error('Direct Minecraft status ping returned an invalid status');
   }
+
+  return {
+    source: 'java-server-ping',
+    payload,
+    online: payload.online,
+    playersOnline: Number.isFinite(payload.players?.online) ? payload.players.online : null,
+    playersMax: Number.isFinite(payload.players?.max) ? payload.players.max : null,
+    version: typeof payload.version === 'string' ? payload.version : null,
+    motd: typeof payload.motd === 'string' ? payload.motd : '',
+    error: typeof payload.error === 'string' ? payload.error : null
+  };
 }
 
 export async function onRequestGet({ request, env }) {

@@ -107,15 +107,13 @@ export async function onRequestPost(context) {
     let lastStatus = 502;
 
     for (const geminiModel of models) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 6000);
       let response;
       let data;
       try {
         response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${env.GEMINI_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
+          signal: AbortSignal.timeout(6000),
           body: JSON.stringify({ contents })
         });
         data = await response.json().catch(() => ({}));
@@ -123,8 +121,6 @@ export async function onRequestPost(context) {
         lastError = `The ${geminiModel} request failed: ${error.message}`;
         lastStatus = 502;
         continue;
-      } finally {
-        clearTimeout(timeout);
       }
 
       const responseText = data.candidates?.[0]?.content?.parts

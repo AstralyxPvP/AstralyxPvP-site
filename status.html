@@ -983,12 +983,10 @@
       }
 
       minecraftStatusRequest = (async () => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
         try {
           const response = await fetch(MINECRAFT_STATUS_ENDPOINT, {
             cache: 'no-store',
-            signal: controller.signal
+            signal: AbortSignal.timeout(8000)
           });
           if (!response.ok) throw new Error(`Minecraft status endpoint returned ${response.status}`);
           const data = await response.json();
@@ -997,7 +995,6 @@
           minecraftStatusCacheAt = Date.now();
           return data;
         } finally {
-          clearTimeout(timeoutId);
           minecraftStatusRequest = null;
         }
       })();
@@ -1249,18 +1246,14 @@
       if (refreshBtn) refreshBtn.classList.add('spinning');
 
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
-
         const [response, minecraftStatus, xpStatus] = await Promise.all([
           fetch(DASH_API_URL, {
             cache: 'no-store',
-            signal: controller.signal
+            signal: AbortSignal.timeout(8000) // 8s timeout
           }),
           checkMinecraftService(),
           checkXpService()
         ]);
-        clearTimeout(timeoutId);
 
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
@@ -1301,12 +1294,10 @@
     }
 
     async function checkXpService() {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
       try {
         const response = await fetch('/api/xp-status', {
           cache: 'no-store',
-          signal: controller.signal
+          signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw new Error(`AstralyxXP API returned ${response.status}`);
         const data = await response.json();
@@ -1321,8 +1312,6 @@
       } catch (error) {
         console.warn('AstralyxXP API unavailable:', error);
         return { online: null };
-      } finally {
-        clearTimeout(timeoutId);
       }
     }
 
@@ -1344,7 +1333,7 @@
       let totalCount = serviceKeys.length;
 
       const servicesListContainer = document.getElementById('servicesList');
-      servicesListContainer.innerHTML = '';
+      servicesListContainer.replaceChildren();
 
       let uptimeSum = 0, uptimeCount = 0, availableCount = 0;
 

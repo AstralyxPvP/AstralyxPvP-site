@@ -466,7 +466,7 @@
       }
 
       announcementsData = payload.announcements || {};
-      feed.innerHTML = '';
+      feed.replaceChildren();
 
       const messageKeys = Object.keys(announcementsData);
       if (messageKeys.length === 0) {

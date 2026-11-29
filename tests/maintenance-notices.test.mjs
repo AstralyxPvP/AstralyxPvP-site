@@ -62,10 +62,10 @@ test('maintenance feed returns the newest posts from all feeds for semantic AI r
     ]
   });
   const timeoutDelays = [];
-  const originalSetTimeout = globalThis.setTimeout;
-  t.mock.method(globalThis, 'setTimeout', (callback, delay, ...args) => {
+  const originalAbortTimeout = AbortSignal.timeout;
+  t.mock.method(AbortSignal, 'timeout', delay => {
     timeoutDelays.push(delay);
-    return originalSetTimeout(callback, delay, ...args);
+    return originalAbortTimeout(delay);
   });
 
   const result = await noticesModule.onRequestGet(requestContext());
@@ -117,12 +117,14 @@ test('maintenance feed includes the 20 newest Discord announcements with their h
 
 test('a source request is aborted when its 60-second timeout expires', async t => {
   t.mock.method(console, 'warn', () => {});
-  const timers = [];
-  t.mock.method(globalThis, 'setTimeout', (callback, delay) => {
-    timers.push({ callback, delay });
-    return timers.length;
+  const timeoutDelays = [];
+  const controllers = [];
+  t.mock.method(AbortSignal, 'timeout', delay => {
+    timeoutDelays.push(delay);
+    const controller = new AbortController();
+    controllers.push(controller);
+    return controller.signal;
   });
-  t.mock.method(globalThis, 'clearTimeout', () => {});
   globalThis.fetch = async (input, options = {}) => {
     const url = String(input);
     if (url.endsWith('/news-api')) return response([]);
@@ -139,10 +141,10 @@ test('a source request is aborted when its 60-second timeout expires', async t =
 
   const resultPromise = noticesModule.onRequestGet(requestContext());
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(timers.length, 3);
-  assert.ok(timers.every(timer => timer.delay === 60_000));
+  assert.equal(timeoutDelays.length, 3);
+  assert.ok(timeoutDelays.every(delay => delay === 60_000));
 
-  timers[2].callback();
+  controllers[2].abort();
   const result = await resultPromise;
   const body = await result.json();
 

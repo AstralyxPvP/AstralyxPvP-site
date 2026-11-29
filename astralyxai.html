@@ -238,14 +238,17 @@
 
     .message-content a {
       color: #ff4d6d;
-      text-decoration: none;
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-decoration-color: rgba(255, 77, 109, 0.4);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
       font-weight: 600;
-      border-bottom: 1px dashed rgba(255, 77, 109, 0.4);
     }
 
     .message-content a:hover {
       color: #ff758f;
-      border-bottom-style: solid;
+      text-decoration-style: solid;
     }
 
     .message-content pre {
@@ -351,6 +354,8 @@
 
     .chat-input {
       flex: 1;
+      width: 100%;
+      height: auto;
       background: transparent;
       border: none;
       color: var(--text-main);
@@ -358,7 +363,9 @@
       font-family: inherit;
       font-size: 1.05rem;
       resize: none;
-      max-height: 120px;
+      field-sizing: content;
+      min-block-size: 3lh;
+      max-block-size: 10lh;
       outline: none;
     }
 
@@ -473,11 +480,21 @@
       100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0); }
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+    /* Custom Scrollbar — standard properties, WebKit kept only as a fallback */
+    :root {
+      --scrollbar-thumb: #6b7280;
+      --scrollbar-thumb-hover: #9ca3af;
+      --scrollbar-track: #0a0a0f;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+    @supports not (scrollbar-color: auto) {
+      :root { scrollbar-width: auto; }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+      ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+    }
 
     /* Compact mode: when embedded inside the chat widget card */
     body.embedded .chat-header { display: none; }
@@ -717,7 +734,7 @@ Owner > Co-Owner > Sr. Developer > Developer & Manager > Developer > Jr. Develop
       }
 
       const contentDiv = messageDiv.querySelector('.message-content');
-      contentDiv.innerHTML = '';
+      contentDiv.replaceChildren();
 
       if (toolLog) {
         const logBox = document.createElement('div');
@@ -768,7 +785,7 @@ Owner > Co-Owner > Sr. Developer > Developer & Manager > Developer > Jr. Develop
       }
 
       const contentDiv = messageDiv.querySelector('.message-content');
-      contentDiv.innerHTML = '';
+      contentDiv.replaceChildren();
 
       if (toolLog) {
         const logBox = document.createElement('div');
@@ -838,8 +855,7 @@ Owner > Co-Owner > Sr. Developer > Developer & Manager > Developer > Jr. Develop
     function formatEloLeaderboard(gamemode, payload, limit = 5) {
       const players = Array.isArray(payload) ? payload : (payload?.top100 || []);
       const top = players
-        .slice()
-        .sort((a, b) => (Number(b.elo) || 0) - (Number(a.elo) || 0))
+        .toSorted((a, b) => (Number(b.elo) || 0) - (Number(a.elo) || 0))
         .slice(0, limit)
         .map((player, index) => {
           const elo = Number(player.elo);
@@ -1145,9 +1161,11 @@ Owner > Co-Owner > Sr. Developer > Developer & Manager > Developer > Jr. Develop
         event.preventDefault();
         sendMessage();
       }
-      const textarea = event.target;
-      textarea.style.height = 'auto';
-      textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+      if (!CSS.supports('field-sizing', 'content')) {
+        const textarea = event.target;
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+      }
     }
 
     // Voice-to-Text using MediaRecorder + Gemini Multimodal AI API
@@ -1202,8 +1220,10 @@ Owner > Co-Owner > Sr. Developer > Developer & Manager > Developer > Jr. Develop
         chatInput.disabled = false;
         micBtn.disabled = false;
         chatInput.placeholder = originalPlaceholder;
-        chatInput.style.height = 'auto';
-        chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+        if (!CSS.supports('field-sizing', 'content')) {
+          chatInput.style.height = 'auto';
+          chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+        }
         chatInput.focus();
       }
     }

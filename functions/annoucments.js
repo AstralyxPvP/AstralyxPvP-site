@@ -111,7 +111,7 @@ async function fetchChannelContent(channelId, botKey, limit = 50) {
     return [];
   };
 
-  const sortedGuildRoles = [...guildRoles].sort((a, b) => b.position - a.position);
+  const sortedGuildRoles = guildRoles.toSorted((a, b) => b.position - a.position);
 
   const getHighestRole = (memberRoles = []) => {
     if (!sortedGuildRoles.length) return "Member";

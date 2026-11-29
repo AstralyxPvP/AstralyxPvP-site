@@ -57,18 +57,12 @@ export async function onRequestGet({ request, env }) {
     : [];
   let minecraftStatus = null;
   try {
-    const statusController = new AbortController();
-    const statusTimeout = setTimeout(() => statusController.abort(), 12_000);
-    try {
-      const statusResponse = await fetch(new URL('/api/minecraft-status', request.url), {
-        cache: 'no-store',
-        signal: statusController.signal
-      });
-      if (statusResponse.ok) minecraftStatus = await statusResponse.json();
-      else console.warn(`Minecraft status context returned HTTP ${statusResponse.status}.`);
-    } finally {
-      clearTimeout(statusTimeout);
-    }
+    const statusResponse = await fetch(new URL('/api/minecraft-status', request.url), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12_000)
+    });
+    if (statusResponse.ok) minecraftStatus = await statusResponse.json();
+    else console.warn(`Minecraft status context returned HTTP ${statusResponse.status}.`);
   } catch (error) {
     console.warn('Minecraft status context is unavailable for the AI summary.', error);
   }
@@ -84,8 +78,7 @@ export async function onRequestGet({ request, env }) {
     return jsonResponse({ error: 'Maintenance summary AI is not configured' }, 503);
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), SUMMARY_TIMEOUT_MS);
+  const summarySignal = AbortSignal.timeout(SUMMARY_TIMEOUT_MS);
   const models = ['gemma-3-27b-it', 'gemma-3-4b-it', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
   let summary = '';
   let details = '';
@@ -101,7 +94,7 @@ export async function onRequestGet({ request, env }) {
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
+            signal: summarySignal,
             body: JSON.stringify({
               systemInstruction: {
                 parts: [{
@@ -161,11 +154,11 @@ export async function onRequestGet({ request, env }) {
           break;
         }
       } catch (error) {
-        lastError = controller.signal.aborted
+        lastError = summarySignal.aborted
           ? 'AstralyxAI summary generation exceeded its 60-second timeout.'
           : `AstralyxAI model ${model} request failed.`;
         console.warn(`AstralyxAI model ${model} failed; trying the next model.`, error);
-        if (controller.signal.aborted) break;
+        if (summarySignal.aborted) break;
       }
     }
     if (!generatedSummary) {
@@ -186,8 +179,6 @@ export async function onRequestGet({ request, env }) {
   } catch (error) {
     console.error('Unable to generate maintenance summary.', error);
     return jsonResponse({ error: 'Maintenance summary is temporarily unavailable' }, 502);
-  } finally {
-    clearTimeout(timeout);
   }
 
   const response = jsonResponse({

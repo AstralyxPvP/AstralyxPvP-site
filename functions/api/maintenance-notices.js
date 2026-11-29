@@ -27,19 +27,13 @@ function jsonResponse(body, status = 200) {
 }
 
 async function fetchJson(url, source, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), SOURCE_FETCH_TIMEOUT_MS);
-  try {
-    const response = await fetch(url, {
-      ...options,
-      signal: controller.signal,
-      headers: { Accept: 'application/json', ...options.headers }
-    });
-    if (!response.ok) throw new Error(`${source} returned HTTP ${response.status}`);
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(SOURCE_FETCH_TIMEOUT_MS),
+    headers: { Accept: 'application/json', ...options.headers }
+  });
+  if (!response.ok) throw new Error(`${source} returned HTTP ${response.status}`);
+  return await response.json();
 }
 
 function discordMessageContent(message) {
